@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --green-dark: #0d3320;
+      --green-dark: #236f3f;
       --green-mid:  #216c3c;
       --green-light:#4caf74;
       --green-pale: #d1fae5;
@@ -44,8 +44,15 @@
       z-index: 100;
     }
     .header-left { display: flex; align-items: center; gap: 14px; }
-    .logo { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
-    .logo span { color: var(--green-light); }
+    .logo {
+      background: #236f3f;
+      border-radius: 9px;
+      padding: 5px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo img { height: 26px; width: auto; display: block; }
     .hdiv { width: 1px; height: 18px; background: rgba(255,255,255,0.15); }
     .htitle { font-size: 13px; color: rgba(255,255,255,0.55); }
     .header-right { display: flex; align-items: center; gap: 10px; }
@@ -274,9 +281,9 @@
 
 <header class="header">
   <div class="header-left">
-    <div class="logo">i<span>Tarla</span></div>
+    <div class="logo"><img src="iTarla_logo.png" alt="iTarla" /></div>
     <div class="hdiv"></div>
-    <div class="htitle">Irrigation Log</div>
+    <div class="htitle">iLog &mdash; Irrigation Log</div>
   </div>
   <div class="header-right">
     <button class="hbtn hbtn-red" onclick="confirmClearAll()">

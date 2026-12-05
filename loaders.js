@@ -624,6 +624,7 @@ async function loadSensorsFromDB() {
     });
   } catch (err) {
     console.error("Error loading sensors:", err);
+    renderAlerts?.();
   }
 }
 
