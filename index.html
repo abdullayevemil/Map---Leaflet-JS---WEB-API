@@ -1,695 +1,376 @@
-<!doctype html>
-<html>
-  <head>
-    <title>Farm Map System</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="mapMessage" class="map-message hidden"></div>
-    <nav class="map-nav">
-      <a href="log.html" class="map-nav-btn">📋 Log</a>
-      <a href="dashboard.html" class="map-nav-btn">📊 Dashboard</a>
-      <button class="map-nav-btn map-nav-logout" onclick="logout()">Logout</button>
-    </nav>
-    <div id="actionMessage" class="action-message hidden"></div>
-    <div id="errorMessage" class="action-message hidden"></div>
-    <div id="confirmModal" class="modal hidden">
-      <div class="modal-content">
-        <h3 id="confirmTitle">Are you sure?</h3>
-        <p id="confirmMessage">This action cannot be undone.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>iTarla — Smart Irrigation &amp; Soil Monitoring Platform</title>
+  <meta name="description" content="iTarla connects soil sensors, pumps and a satellite farm map in one platform. Irrigate automatically by soil moisture, on a schedule or by hand — from the web or your phone." />
+  <meta name="theme-color" content="#0f3a27" />
+  <meta property="og:title" content="iTarla — Smart Irrigation &amp; Soil Monitoring Platform" />
+  <meta property="og:description" content="Real-time soil data, automatic irrigation and farm mapping in one platform." />
+  <meta property="og:image" content="assets/img/hero-soil.jpg" />
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
 
-        <div class="modal-actions">
-          <button id="confirmCancel" class="btn cancel">Cancel</button>
-          <button id="confirmOk" class="btn danger">Yes, continue</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.9-2.6L2.8 14.6a1.5 1.5 0 0 1 2.4-1.8L8 15"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="18.5" r="1.2" fill="currentColor"/><path d="M2 9.5a14.5 14.5 0 0 1 20 0"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5A3.5 3.5 0 0 1 15.5 11M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5c3 0 5.5 2.5 5.5 5.5L12 17.5 6.5 12 14 4.5Z"/><path d="M8.5 14 5 15.5l-.5 4 4-.5L10 15.5M15 9h.01"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20.5h16M5.5 20.5V9l6.5-4.5L18.5 9v11.5"/><path d="M9 20.5v-5h6v5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4.5h3.5l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5C10.5 20.5 3.5 13.5 3.5 6A1.5 1.5 0 0 1 5 4.5Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8-1.7 0-3.2 1-4 2.4-1.8 3-.5 7.5 1.2 9.9.8 1.2 1.8 2.5 3.1 2.5 1.2-.1 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.1ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M4.6 2.4c-.3.3-.4.7-.4 1.2v16.8c0 .5.1.9.4 1.2l9.3-9.6-9.3-9.6Z" opacity=".9"/><path d="m17 15-3.1-3 3.1-3.1 3.6 2.1c1 .6 1 1.5 0 2L17 15Z" opacity=".7"/><path d="M13.9 12 4.6 21.6c.4.4.9.4 1.5.1L17 15l-3.1-3Z" opacity=".55"/><path d="M13.9 12 17 9 6.1 2.3c-.6-.3-1.1-.3-1.5.1L13.9 12Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a class="header__logo" href="#top" aria-label="iTarla home"><img src="assets/img/logo-wordmark.png" alt="iTarla" width="91" height="46" /></a>
+    <ul class="nav" id="nav">
+      <li><a href="#platform">Platform <svg><use href="#i-chev"/></svg></a></li>
+      <li><a href="#automation">Automation</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#solutions">Solutions <svg><use href="#i-chev"/></svg></a></li>
+      <li><a href="#app">Mobile app</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="header__actions">
+      <a class="hdr-btn hdr-btn--shop" href="shop.html"><svg><use href="#i-cart"/></svg><span class="hdr-btn__txt">Shop sensors</span></a>
+      <a class="hdr-btn hdr-btn--login" href="login.html"><svg><use href="#i-user"/></svg><span class="hdr-btn__txt">Log in</span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero__media" role="img" aria-label="Hands holding a young plant in fresh soil"></div>
+  <div class="container">
+    <div class="hero__content">
+      <span class="kicker">The <span class="brand">iTarla</span> platform</span>
+      <h1>Smart irrigation that <span class="ul">listens</span> to your soil.</h1>
+      <p>Real-time soil data and automatic irrigation that help you use less water, less energy and grow more on every field.</p>
+      <a class="btn" href="#contact">Request a Demo</a>
+    </div>
+  </div>
+  <svg class="hero__wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 52 C 360 14, 900 6, 1440 40 L1440 70 L0 70 Z" fill="#27ae60"/>
+    <path d="M0 62 C 420 30, 960 22, 1440 54 L1440 70 L0 70 Z" fill="#ffffff"/>
+  </svg>
+</section>
+
+<!-- ============ FEATURE HUB ============ -->
+<section class="section" id="platform">
+  <div class="container">
+    <h2 class="center hub-head reveal">Real-time intelligence across<br/>every field, pump and crop</h2>
+    <div class="hub">
+      <div class="hub__col hub__col--left">
+        <article class="fcard reveal">
+          <div><h3>Understand your soil</h3><span class="kicker">Real-time soil data</span><p>Moisture, temperature and conductivity from every sensor, refreshed each minute.</p></div>
+          <img class="fcard__img" src="assets/img/field-iso.png" alt="" />
+        </article>
+        <article class="fcard reveal">
+          <div><h3>Water on autopilot</h3><span class="kicker">Automatic irrigation</span><p>Pumps start when soil is dry and stop when the target moisture is reached.</p></div>
+          <img class="fcard__img" src="assets/img/problem-water.jpg" alt="" />
+        </article>
+        <article class="fcard reveal">
+          <div><h3>See every field</h3><span class="kicker">Satellite farm map</span><p>Draw fields on satellite imagery and pin sensors and pumps where they are.</p></div>
+          <img class="fcard__img" src="assets/img/map-fields.webp" alt="" />
+        </article>
+      </div>
+      <div class="hub__phone reveal">
+        <div class="phone"><img src="assets/img/app-home.png" alt="iTarla app home screen with weather, notifications and crop readings" width="392" height="844" /></div>
+      </div>
+      <div class="hub__col hub__col--right">
+        <article class="fcard reveal">
+          <img class="fcard__img" src="assets/img/app-farm.png" alt="" style="object-position:top" />
+          <div><h3>Plan every run</h3><span class="kicker">Smart schedules</span><p>Water at set times or intervals, on chosen days, outside blocked hours.</p></div>
+        </article>
+        <article class="fcard reveal">
+          <img class="fcard__img" src="assets/img/main-unit.png" alt="" />
+          <div><h3>Stay protected</h3><span class="kicker">Alerts &amp; safety</span><p>Offline-sensor alerts, and a watchdog that stops pumps running too long.</p></div>
+        </article>
+        <article class="fcard reveal">
+          <img class="fcard__img" src="assets/img/app-crop.png" alt="" style="object-position:center 70%" />
+          <div><h3>Learn every season</h3><span class="kicker">Logs &amp; dashboard</span><p>Every start, stop and skip logged, with charts of water use and moisture.</p></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DARK SPLIT ============ -->
+<section class="section section--dark" id="insights">
+  <div class="dark-topo" aria-hidden="true"></div>
+  <div class="container split">
+    <div class="split__text reveal">
+      <span class="kicker">Powerful insights. Simple decisions.</span>
+      <h2>One platform.<br/>Every field decision.</h2>
+      <p class="muted">iTarla brings together soil sensors, irrigation pumps, schedules and a live satellite map of your farm in one easy-to-use platform, on the web and on your phone.</p>
+      <p class="muted">Instead of fixed timers and guesswork, irrigation follows what the soil is actually telling you, so every litre of water and every kilowatt goes where it is needed.</p>
+      <a class="btn btn--light" href="#contact">Request a Demo</a>
+    </div>
+    <figure class="webshot reveal">
+      <div class="webshot__bar"><i></i><i></i><i></i><span>iTarla web platform</span></div>
+      <img src="assets/img/map-overview.webp" alt="iTarla web platform: satellite farm map with fields, sensors, pumps, alerts and schedules" />
+    </figure>
+  </div>
+</section>
+
+<!-- ============ AUTOMATION (3 columns) ============ -->
+<section class="section" id="automation">
+  <div class="container">
+    <h2 class="reveal" style="max-width:420px">Three ways to irrigate, one per pump</h2>
+    <div class="cols">
+      <div class="reveal">
+        <div class="icon-tile"><svg><use href="#i-hand"/></svg></div>
+        <h3>Manual control from anywhere</h3>
+        <p>Turn any pump on or off from your phone or computer. No more driving out to the well, and an optional maximum run time keeps you safe.</p>
+      </div>
+      <div class="reveal">
+        <div class="icon-tile"><svg><use href="#i-calendar"/></svg></div>
+        <h3>Scheduled irrigation on your terms</h3>
+        <p>Run at fixed times or every few hours, only on chosen days, and never in blocked hours. Runs are skipped when sensor data is out of date.</p>
+      </div>
+      <div class="reveal">
+        <div class="icon-tile"><svg><use href="#i-drop"/></svg></div>
+        <h3>Auto mode driven by soil moisture</h3>
+        <p>Link a pump to one or more sensors and set a band, such as 30–60%. iTarla starts below the lower threshold and stops at the upper one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECOGNITION STRIP ============ -->
+<section class="strip" aria-label="Recognition">
+  <div class="container">
+    <span class="kicker">Recognised by</span>
+    <div class="strip__items">
+      <div class="strip__item"><svg><use href="#i-trophy"/></svg><div>ABB Green Startup Challenge<small>1st place</small></div></div>
+      <div class="strip__item"><svg><use href="#i-globe"/></svg><div>COP29, Baku<small>Presented iTarla</small></div></div>
+      <div class="strip__item"><svg><use href="#i-rocket"/></svg><div>BakuID<small>Startup showcase</small></div></div>
+      <div class="strip__item"><svg><use href="#i-building"/></svg><div>Ministry of Agriculture<small>Solution introduced</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WEB DASHBOARD TOUR ============ -->
+<section class="section section--soft" id="dashboard">
+  <div class="container">
+    <span class="kicker reveal">Web dashboard</span>
+    <h2 class="reveal" style="margin-top:14px;max-width:560px">Manage all your fields, sensors and pumps on one live map</h2>
+    <div class="tour-tabs reveal" role="tablist" aria-label="Dashboard features">
+      <button class="tour-tab" role="tab" aria-selected="true" data-i="0">Farm map</button>
+      <button class="tour-tab" role="tab" aria-selected="false" data-i="1">Add a sensor</button>
+      <button class="tour-tab" role="tab" aria-selected="false" data-i="2">Pump control</button>
+    </div>
+    <div class="tour reveal">
+      <div class="tour__desc">
+        <div class="tour__panel is-active">
+          <h3>Your whole farm at a glance</h3>
+          <p>Outline every field on satellite imagery. Sensors, pumps, alerts and schedules sit on one screen, updated live.</p>
+          <ul><li><svg><use href="#i-check"/></svg>Colour-coded field boundaries</li><li><svg><use href="#i-check"/></svg>Live sensor and pump status</li><li><svg><use href="#i-check"/></svg>Alerts and schedules panels</li></ul>
+        </div>
+        <div class="tour__panel">
+          <h3>Add devices in seconds</h3>
+          <p>Click a spot on the map, choose the sensor type and enter its device ID. Coordinates fill in automatically.</p>
+          <ul><li><svg><use href="#i-check"/></svg>3-in-1 and 7-in-1 soil probes</li><li><svg><use href="#i-check"/></svg>Exact location on the map</li><li><svg><use href="#i-check"/></svg>Installation date tracking</li></ul>
+        </div>
+        <div class="tour__panel">
+          <h3>Choose how each pump runs</h3>
+          <p>Open any pump to see its status and switch between Manual, Scheduler and Auto with one click.</p>
+          <ul><li><svg><use href="#i-check"/></svg>Manual, Scheduler and Auto modes</li><li><svg><use href="#i-check"/></svg>Linked sensors and moisture band</li><li><svg><use href="#i-check"/></svg>Edit or remove in place</li></ul>
         </div>
       </div>
-    </div>
-    <!-- Left sidebars -->
-    <div class="left-panels">
-      <div class="sidebar-card" id="sensorPanel">
-        <div class="sidebar-header">
-          <span class="sidebar-title">Sensors</span>
-          <span class="sidebar-badge" id="sensorCount">0</span>
-          <button
-            class="sidebar-toggle"
-            id="sensorToggle"
-            onclick="toggleSensorPanel()"
-            title="Collapse"
-          >
-            −
-          </button>
-        </div>
-        <div id="sensorList" class="sidebar-list"></div>
-      </div>
-      <div class="sidebar-card" id="motorPanel">
-        <div class="sidebar-header">
-          <span class="sidebar-title">Motors</span>
-          <span class="sidebar-badge" id="motorCount">0</span>
-          <button
-            class="sidebar-toggle"
-            id="motorToggle"
-            onclick="toggleMotorPanel()"
-            title="Collapse"
-          >
-            −
-          </button>
-        </div>
-        <div id="motorList" class="sidebar-list"></div>
+      <div class="screen">
+        <img class="is-active" src="assets/img/map-overview.webp" alt="iTarla map with three fields, a sensor and a pump, plus sensor, motor, alert and schedule panels" />
+        <img src="assets/img/map-sensor-form.webp" alt="Adding a 7-in-1 sensor on the map with automatic coordinates" loading="lazy" />
+        <img src="assets/img/map-motor.webp" alt="Pump info with Manual, Scheduler and Auto control modes" loading="lazy" />
       </div>
     </div>
+  </div>
+</section>
 
-    <!-- System status bar (top-center) — shows active conditions like rain mode -->
-    <div id="systemStatusBar" class="system-status-bar hidden"></div>
-
-    <!-- Alerts panel (bottom-center) -->
-    <div id="alertsPanel" class="alerts-panel">
-      <div class="alerts-header">
-        <span class="alerts-title">Alerts</span>
-        <span class="alerts-badge" id="alertsCount">0</span>
-        <button
-          class="alerts-toggle"
-          id="alertsToggle"
-          onclick="toggleAlertsPanel()"
-          title="Collapse"
-        >
-          −
-        </button>
+<!-- ============ NUMBERS ============ -->
+<section class="section" id="impact">
+  <div class="container numbers">
+    <div class="reveal">
+      <span class="kicker">By the numbers</span>
+      <h2>Less water, less energy, more harvest</h2>
+      <p class="muted">Fixed timers water too much one week and too little the next. Irrigating by real soil moisture saves resources and keeps crops in their best growing range.</p>
+      <a class="link" href="#contact">Request a Demo <svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="reveal">
+      <div class="stats">
+        <div class="stat"><div class="stat__v"><span data-count="75" data-prefix="−">−75</span>%</div><div class="stat__l">water use</div></div>
+        <div class="stat"><div class="stat__v"><span data-count="40" data-prefix="+">+40</span>%</div><div class="stat__l">productivity</div></div>
+        <div class="stat"><div class="stat__v"><span data-count="55" data-prefix="−">−55</span>%</div><div class="stat__l">energy use</div></div>
+        <div class="stat"><div class="stat__v"><span data-count="60">60</span>s</div><div class="stat__l">between live soil readings</div></div>
       </div>
-      <div id="alertsList" class="alerts-list">
-        <div class="alerts-empty">Loading…</div>
+      <p class="note">Up-to figures from iTarla projections. Results depend on crop, soil, climate and irrigation setup.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOLUTIONS ============ -->
+<section class="section section--dark" id="solutions">
+  <div class="dark-topo" aria-hidden="true"></div>
+  <div class="container" style="position:relative">
+    <h2 class="center reveal">Solutions built for every part of agriculture</h2>
+    <div class="sol">
+      <a class="scard reveal" href="#contact" style="--c:var(--accent-2)">
+        <img src="assets/img/problem-yield.jpg" alt="" loading="lazy" />
+        <span class="scard__tag"><span class="brand">iTarla</span> for growers</span>
+        <div class="scard__body"><h3>On-Farm Irrigation</h3><p>Start with one field and one pump. Save time, water and electricity from the first season, and grow the system with your farm.</p><span class="link">Learn more <svg><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="scard reveal" href="#contact" style="--c:var(--tag-wheat)">
+        <img src="assets/img/map-fields.webp" alt="" loading="lazy" />
+        <span class="scard__tag"><span class="brand">iTarla</span> for agribusiness</span>
+        <div class="scard__body"><h3>Multi-Farm Management</h3><p>Manage many fields, sensors and pumps across sites from one dashboard, with a full log of every irrigation event.</p><span class="link">Learn more <svg><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="scard reveal" href="#contact" style="--c:var(--tag-sky)">
+        <img src="assets/img/problem-soil.jpg" alt="" loading="lazy" />
+        <span class="scard__tag"><span class="brand">iTarla</span> for public sector</span>
+        <div class="scard__body"><h3>Water Programmes &amp; Research</h3><p>Field-level data on soil and water use to support water-saving programmes, pilots and agricultural research.</p><span class="link">Learn more <svg><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOBILE APP ============ -->
+<section class="section" id="app">
+  <div class="container app">
+    <div class="reveal">
+      <span class="kicker">Mobile app</span>
+      <h2>Your whole farm, in your pocket</h2>
+      <p class="muted">Live readings, pump control, schedules and alerts in the field, so you can act the moment something changes.</p>
+      <ol class="steps">
+        <li><b>01</b><div><strong>Choose your farm</strong><span>Switch between fields and farms, or add a new one.</span></div></li>
+        <li><b>02</b><div><strong>See the overview</strong><span>Local weather, sensors online and average moisture.</span></div></li>
+        <li><b>03</b><div><strong>Control irrigation</strong><span>Turn pumps on or off and change modes on the go.</span></div></li>
+        <li><b>04</b><div><strong>Track every season</strong><span>Charts for moisture, temperature and light, plus a full log.</span></div></li>
+      </ol>
+      <div class="stores">
+        <a class="store" href="#contact" aria-label="App Store, coming soon"><svg><use href="#i-apple"/></svg><span><small>Coming soon on the</small><b>App Store</b></span></a>
+        <a class="store" href="#contact" aria-label="Google Play, coming soon"><svg><use href="#i-play"/></svg><span><small>Coming soon on</small><b>Google Play</b></span></a>
       </div>
     </div>
-
-    <!-- Right schedule sidebar -->
-    <div id="scheduleSidebar" class="schedule-sidebar">
-      <div class="schedule-sidebar-header">
-        <span class="schedule-sidebar-title">Schedules</span>
-        <button
-          class="schedule-sidebar-toggle"
-          id="scheduleSidebarToggle"
-          onclick="toggleScheduleSidebar()"
-          title="Collapse"
-        >
-          −
-        </button>
-      </div>
-      <div id="scheduleList" class="schedule-list"></div>
+    <div class="phones reveal">
+      <div class="phone p-l"><img src="assets/img/app-farm.png" alt="App screen: farm detail with plant health, water and irrigation schedule" loading="lazy" /></div>
+      <div class="phone p-c"><img src="assets/img/app-farms.png" alt="App screen: choose your farm" loading="lazy" /></div>
+      <div class="phone p-r"><img src="assets/img/app-crop.png" alt="App screen: crop statistics over the week" loading="lazy" /></div>
     </div>
-    <div id="map"></div>
-    <form action="#" class="info_card" id="sensorCard">
-      <span
-        class="close-btn"
-        onclick="document.getElementById('sensorCard').style.display = 'none'"
-        >&times;</span
-      >
-      <h3>Sensor Information</h3>
+  </div>
+</section>
 
-      <label for="sensorId">Sensor ID:</label>
-      <input type="text" id="sensorId" name="sensorId" />
+<!-- ============ HARDWARE ============ -->
+<section class="section section--soft" id="hardware">
+  <div class="container hw">
+    <div class="reveal">
+      <span class="kicker">Hardware</span>
+      <h2>Rugged sensors and a simple controller</h2>
+      <p class="muted">iTarla sensors read the soil in the root zone and report to the cloud every minute. The main unit switches your pump on command. Install once, manage from anywhere.</p>
+      <ul class="spec-list">
+        <li><strong>Soil probe</strong><span>Moisture, temperature and conductivity, or pH and nutrients with the 7-in-1 probe</span></li>
+        <li><strong>Main control unit</strong><span>Switches pumps and valves on command from the platform</span></li>
+        <li><strong>Water level sensor</strong><span>Knows when the tank or reservoir runs low</span></li>
+        <li><strong>Light &amp; temperature</strong><span>Context for growth, heat stress and the best time to water</span></li>
+      </ul>
+    </div>
+    <div class="hw__visual reveal">
+      <img src="assets/img/main-unit.png" alt="iTarla main control unit with display and antenna" loading="lazy" />
+      <div class="hw__caption"><span class="icon-tile"><svg><use href="#i-signal"/></svg></span><div><strong>Self-registering sensors</strong>Each sensor creates its own unique ID on first boot. No setup per device.</div></div>
+    </div>
+  </div>
+</section>
 
-      <label for="sensorType">Sensor Type:</label>
-      <select id="sensorType" name="sensorType">
-        <option value="">Select Sensor Type</option>
-        <option value="7in1">7 in 1</option>
-        <option value="5in1">5 in 1</option>
-        <option value="3in1">3 in 1</option>
-      </select>
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <div class="container">
+    <h2 class="center reveal">Frequently Asked Questions</h2>
+    <div class="faq reveal">
+      <details><summary>Does iTarla work with my existing pump?<svg><use href="#i-chev"/></svg></summary><p>In most cases, yes. The iTarla main unit switches the pump's power on and off, so it works with standard electric pumps and valves. We check your setup before installation.</p></details>
+      <details><summary>What does the soil sensor measure?<svg><use href="#i-chev"/></svg></summary><p>The standard probe measures soil moisture, temperature and electrical conductivity. A 7-in-1 probe adds pH and nutrient readings. Each sensor reports every minute and shows its battery level and online status.</p></details>
+      <details><summary>What happens if a sensor goes offline?<svg><use href="#i-chev"/></svg></summary><p>You get an alert, and automatic watering based on that sensor pauses until fresh data arrives. iTarla never waters on stale readings. Manual control keeps working.</p></details>
+      <details><summary>Can a pump get stuck running?<svg><use href="#i-chev"/></svg></summary><p>iTarla's watchdog stops any pump that runs longer than its configured limit and records the event, so a broken pipe can't run for hours unnoticed.</p></details>
+      <details><summary>Do I need a computer to use it?<svg><use href="#i-chev"/></svg></summary><p>No. Everything works from the iTarla mobile app. The web dashboard adds the large satellite map and charts when you're at a desk.</p></details>
+    </div>
+  </div>
+</section>
 
-      <label>Latitude:</label>
-      <input type="text" id="sensorLat" name="sensorLat" readonly />
-
-      <label>Longitude:</label>
-      <input type="text" id="sensorLng" name="sensorLng" readonly />
-
-      <label>
-        <input type="checkbox" id="useTodayDate" />
-        Get Today's Date
-      </label>
-
-      <label for="installationDate">Installation Date:</label>
-      <input type="date" id="installationDate" name="installationDate" />
-
-      <button type="button" id="submitBtn">Submit</button>
+<!-- ============ CONTACT ============ -->
+<section class="section section--dark" id="contact">
+  <div class="dark-topo" aria-hidden="true"></div>
+  <div class="container contact" style="position:relative">
+    <div class="reveal">
+      <span class="kicker">Get started</span>
+      <h2>Where sustainability meets savings</h2>
+      <p class="muted">Tell us about your farm and we'll show you how iTarla would run on your fields.</p>
+      <div class="contact__lines">
+        <a href="tel:+994559804400"><svg><use href="#i-phone"/></svg>+994 55 980 44 00</a>
+        <a href="mailto:info@itarla.org"><svg><use href="#i-mail"/></svg>info@itarla.org</a>
+      </div>
+    </div>
+    <form class="form reveal" id="demoForm" novalidate>
+      <div class="form__row">
+        <div class="field"><label for="f-name">Full name *</label><input id="f-name" name="name" autocomplete="name" required /></div>
+        <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" /></div>
+      </div>
+      <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" autocomplete="email" required /></div>
+      <div class="form__row">
+        <div class="field"><label for="f-size">Farm size</label><select id="f-size" name="size"><option>Under 5 ha</option><option>5–20 ha</option><option>20–100 ha</option><option>Over 100 ha</option></select></div>
+        <div class="field"><label for="f-crop">Main crop</label><input id="f-crop" name="crop" placeholder="e.g. apples" /></div>
+      </div>
+      <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" placeholder="Tell us about your irrigation today"></textarea></div>
+      <button class="btn" type="submit">Request a Demo</button>
+      <p class="form__ok" role="status">Thanks! Your email app opened with your request. Send it and we'll get back to you within one working day.</p>
+      <p class="form__note">Opens your email app, addressed to info@itarla.org.</p>
     </form>
+  </div>
+</section>
 
-    <form action="POST" class="info_card" id="motorCard" novalidate>
-      <span
-        class="close-btn"
-        onclick="document.getElementById('motorCard').style.display = 'none'"
-        >&times;</span
-      >
-      <h3>Motor Information</h3>
+</main>
 
-      <label for="motorId">Motor ID:</label>
-      <input type="text" id="motorId" name="motorId" required />
-
-      <label for="motorType">Motor Type:</label>
-      <select id="motorType" name="motorType">
-        <option value="" disabled selected>Select Motor Type</option>
-        <option value="submersible">Submersible</option>
-        <option value="surface">Surface</option>
-        <option value="centrifugal">Centrifugal</option>
-        <option value="drip">Drip</option>
-        <option value="sprinkler">Sprinkler</option>
-      </select>
-      <label for="motorLat">Latitude:</label>
-      <input type="text" id="motorLat" name="motorLat" readonly />
-      <label for="motorLng">Longitude:</label>
-      <input type="text" id="motorLng" name="motorLng" readonly />
-
-      <label>
-        <input type="checkbox" id="useTodayDateMotor" />
-        Get Today's Date
-      </label>
-
-      <label for="installationDateMotor">Installation Date:</label>
-      <input
-        type="date"
-        id="installationDateMotor"
-        name="installationDateMotor"
-      />
-
-      <button type="button" id="MotorSubmitBtn">Submit</button>
-    </form>
-
-    <div id="scheduleModal" class="modal hidden">
-      <div class="modal-content">
-        <h3>Irrigation Schedule</h3>
-
-        <!-- Type tabs -->
-        <div style="display: flex; gap: 8px; margin-bottom: 16px">
-          <button
-            id="scheduleTabInterval"
-            onclick="switchScheduleTab('interval')"
-            style="
-              flex: 1;
-              padding: 7px;
-              border-radius: 8px;
-              border: 1px solid #216c3c;
-              background: #216c3c;
-              color: white;
-              font-size: 13px;
-              cursor: pointer;
-            "
-          >
-            Interval
-          </button>
-          <button
-            id="scheduleTabTime"
-            onclick="switchScheduleTab('time')"
-            style="
-              flex: 1;
-              padding: 7px;
-              border-radius: 8px;
-              border: 1px solid #d1d5db;
-              background: white;
-              color: #374151;
-              font-size: 13px;
-              cursor: pointer;
-            "
-          >
-            Specific Times
-          </button>
-        </div>
-
-        <!-- Interval section -->
-        <div id="scheduleIntervalSection">
-          <div class="input-group" style="margin-bottom: 14px">
-            <label
-              style="
-                font-size: 12px;
-                font-weight: 600;
-                color: #6b7280;
-                margin-bottom: 6px;
-                display: block;
-              "
-            >
-              Every how many hours?
-            </label>
-            <select
-              id="scheduleInterval"
-              style="
-                width: 100%;
-                padding: 8px 10px;
-                border: 1px solid #d1d5db;
-                border-radius: 8px;
-                font-size: 14px;
-                outline: none;
-              "
-            >
-              <option value="1">Every 1 hour</option>
-              <option value="2">Every 2 hours</option>
-              <option value="3" selected>Every 3 hours</option>
-              <option value="4">Every 4 hours</option>
-              <option value="6">Every 6 hours</option>
-              <option value="8">Every 8 hours</option>
-              <option value="12">Every 12 hours</option>
-              <option value="24">Every 24 hours</option>
-            </select>
-          </div>
-          <div class="input-group" style="margin-bottom: 20px">
-            <label
-              style="
-                font-size: 12px;
-                font-weight: 600;
-                color: #6b7280;
-                margin-bottom: 6px;
-                display: block;
-              "
-            >
-              Duration (minutes)
-            </label>
-            <input
-              type="number"
-              id="scheduleDuration"
-              min="1"
-              max="120"
-              placeholder="e.g. 15"
-              style="
-                width: 100%;
-                padding: 8px 10px;
-                border: 1px solid #d1d5db;
-                border-radius: 8px;
-                font-size: 14px;
-                outline: none;
-                box-sizing: border-box;
-              "
-            />
-          </div>
-        </div>
-
-        <!-- Specific times section -->
-        <div id="scheduleTimeSection" style="display: none">
-          <p style="font-size: 12px; color: #6b7280; margin-bottom: 12px">
-            Add the times (Baku time) when the motor should irrigate each day.
-          </p>
-          <div
-            id="scheduleWindowList"
-            style="
-              display: flex;
-              flex-direction: column;
-              gap: 8px;
-              margin-bottom: 12px;
-              max-height: 200px;
-              overflow-y: auto;
-            "
-          ></div>
-          <button
-            onclick="addTimeWindow()"
-            style="
-              width: 100%;
-              padding: 7px;
-              font-size: 13px;
-              color: #216c3c;
-              background: none;
-              border: 1px dashed #216c3c;
-              border-radius: 8px;
-              cursor: pointer;
-            "
-          >
-            + Add Time
-          </button>
-        </div>
-
-        <!-- Active days selector -->
-        <div
-          style="
-            margin-top: 16px;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 14px;
-          "
-        >
-          <label
-            style="
-              font-size: 12px;
-              font-weight: 600;
-              color: #6b7280;
-              display: block;
-              margin-bottom: 8px;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-            "
-          >
-            Active Days
-          </label>
-          <div style="display: flex; gap: 4px; flex-wrap: wrap">
-            <button
-              type="button"
-              class="day-btn all-days active"
-              onclick="toggleAllDays(this)"
-            >
-              All
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="1"
-              onclick="toggleDayBtn(this)"
-            >
-              Mon
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="2"
-              onclick="toggleDayBtn(this)"
-            >
-              Tue
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="3"
-              onclick="toggleDayBtn(this)"
-            >
-              Wed
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="4"
-              onclick="toggleDayBtn(this)"
-            >
-              Thu
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="5"
-              onclick="toggleDayBtn(this)"
-            >
-              Fri
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="6"
-              onclick="toggleDayBtn(this)"
-            >
-              Sat
-            </button>
-            <button
-              type="button"
-              class="day-btn"
-              data-day="0"
-              onclick="toggleDayBtn(this)"
-            >
-              Sun
-            </button>
-          </div>
-        </div>
-
-        <!-- Safety rules (collapsible) -->
-        <div
-          style="
-            margin-top: 16px;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 14px;
-          "
-        >
-          <button
-            type="button"
-            onclick="toggleSafetyPanel()"
-            style="
-              width: 100%;
-              background: none;
-              border: none;
-              text-align: left;
-              cursor: pointer;
-              font-size: 12px;
-              font-weight: 600;
-              color: #6b7280;
-              padding: 0;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-            "
-          >
-            <span>SAFETY RULES</span>
-            <span id="safetyChevron" style="font-size: 14px">+</span>
-          </button>
-          <div
-            id="safetyPanel"
-            style="
-              display: none;
-              margin-top: 12px;
-              flex-direction: column;
-              gap: 12px;
-            "
-          >
-            <div>
-              <label
-                style="
-                  font-size: 12px;
-                  font-weight: 600;
-                  color: #6b7280;
-                  display: block;
-                  margin-bottom: 5px;
-                "
-              >
-                Max runtime (minutes, 0 = no limit)
-              </label>
-              <input
-                type="number"
-                id="safetyMaxRuntime"
-                min="0"
-                max="480"
-                value="0"
-                placeholder="e.g. 60"
-                style="
-                  width: 100%;
-                  padding: 7px 10px;
-                  border: 1px solid #d1d5db;
-                  border-radius: 8px;
-                  font-size: 14px;
-                  outline: none;
-                  box-sizing: border-box;
-                "
-              />
-            </div>
-
-            <div>
-              <label
-                style="
-                  font-size: 12px;
-                  font-weight: 600;
-                  color: #6b7280;
-                  display: block;
-                  margin-bottom: 5px;
-                "
-              >
-                Forbidden hours (Baku time) — do not start between:
-              </label>
-              <div style="display: flex; gap: 8px; align-items: center">
-                <input
-                  type="time"
-                  id="safetyForbidFrom"
-                  style="
-                    flex: 1;
-                    padding: 7px 10px;
-                    border: 1px solid #d1d5db;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    outline: none;
-                  "
-                />
-                <span style="color: #6b7280; font-size: 13px">to</span>
-                <input
-                  type="time"
-                  id="safetyForbidTo"
-                  style="
-                    flex: 1;
-                    padding: 7px 10px;
-                    border: 1px solid #d1d5db;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    outline: none;
-                  "
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                style="
-                  font-size: 12px;
-                  font-weight: 600;
-                  color: #6b7280;
-                  display: block;
-                  margin-bottom: 5px;
-                "
-              >
-                Linked sensor code (for data freshness check)
-              </label>
-              <input
-                type="text"
-                id="safetySensorCode"
-                placeholder="e.g. ESP-001"
-                style="
-                  width: 100%;
-                  padding: 7px 10px;
-                  border: 1px solid #d1d5db;
-                  border-radius: 8px;
-                  font-size: 14px;
-                  outline: none;
-                  box-sizing: border-box;
-                "
-              />
-            </div>
-
-            <div>
-              <label
-                style="
-                  font-size: 12px;
-                  font-weight: 600;
-                  color: #6b7280;
-                  display: block;
-                  margin-bottom: 5px;
-                "
-              >
-                Skip if sensor data older than (minutes, 0 = no check)
-              </label>
-              <input
-                type="number"
-                id="safetyFreshnessMinutes"
-                min="0"
-                value="0"
-                placeholder="e.g. 20"
-                style="
-                  width: 100%;
-                  padding: 7px 10px;
-                  border: 1px solid #d1d5db;
-                  border-radius: 8px;
-                  font-size: 14px;
-                  outline: none;
-                  box-sizing: border-box;
-                "
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-actions" style="margin-top: 20px">
-          <button id="scheduleCancelBtn" class="btn cancel">Cancel</button>
-          <button
-            id="scheduleConfirmBtn"
-            class="btn"
-            style="background: #216c3c; color: white"
-          >
-            Save Schedule
-          </button>
-        </div>
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <img src="assets/img/logo-wordmark.png" alt="iTarla" width="91" height="46" />
+        <p>Smart irrigation and soil intelligence for growers in Azerbaijan and beyond.</p>
+        <a class="footer__mail" href="mailto:info@itarla.org"><svg><use href="#i-mail"/></svg>info@itarla.org</a>
       </div>
+      <div><h4>Platform</h4><ul><li><a href="#platform">Features</a></li><li><a href="#automation">Automation</a></li><li><a href="#dashboard">Web dashboard</a></li><li><a href="#app">Mobile app</a></li><li><a href="#hardware">Hardware</a></li><li><a href="shop.html">Shop sensors</a></li></ul></div>
+      <div><h4>Solutions</h4><ul><li><a href="#solutions">On-farm irrigation</a></li><li><a href="#solutions">Multi-farm management</a></li><li><a href="#solutions">Public sector &amp; research</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="tel:+994559804400">+994 55 980 44 00</a></li><li><a href="mailto:info@itarla.org">info@itarla.org</a></li><li>Baku, Azerbaijan</li><li><a href="login.html">Log in</a></li></ul></div>
     </div>
+    <div class="footer__bottom"><span>© <span id="year">2026</span> iTarla. All rights reserved.</span><span><a href="#faq">FAQ</a></span></div>
+  </div>
+</footer>
 
-    <!-- Auto Mode Config Modal -->
-    <div id="autoModal" class="modal hidden">
-      <div class="modal-content">
-        <h3>Auto Irrigation Config</h3>
-
-        <div style="margin-bottom: 14px">
-          <div class="auto-section-label" style="margin-bottom: 8px">
-            Linked Sensors
-          </div>
-          <div id="autoModalSensors" class="auto-sensor-chips">
-            <span class="auto-no-sensors">No sensors linked yet</span>
-          </div>
-          <button
-            class="auto-pick-btn"
-            style="margin-top: 8px"
-            onclick="startSensorSelectionForAuto()"
-          >
-            + Pick sensors from map
-          </button>
-        </div>
-
-        <div style="border-top: 1px solid #e5e7eb; padding-top: 14px">
-          <div class="auto-section-label" style="margin-bottom: 10px">
-            Thresholds
-          </div>
-          <div class="auto-thresholds">
-            <div class="threshold-row">
-              <span>Turn ON below</span>
-              <input
-                type="number"
-                id="autoModalLower"
-                min="0"
-                max="100"
-                value="30"
-                class="threshold-input"
-              />
-              <span>%</span>
-            </div>
-            <div class="threshold-row">
-              <span>Turn OFF above</span>
-              <input
-                type="number"
-                id="autoModalUpper"
-                min="0"
-                max="100"
-                value="60"
-                class="threshold-input"
-              />
-              <span>%</span>
-            </div>
-            <div class="threshold-row">
-              <span>Max runtime</span>
-              <input
-                type="number"
-                id="autoModalMaxrt"
-                min="1"
-                max="480"
-                value="60"
-                class="threshold-input"
-              />
-              <span>min</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-actions" style="margin-top: 20px">
-          <button id="autoCancelBtn" class="btn cancel">Cancel</button>
-          <button
-            id="autoSaveBtn"
-            class="btn"
-            style="background: #216c3c; color: white"
-          >
-            Save Auto Config
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <script src="config.js"></script>
-    <script src="Data.js"></script>
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-geometryutil"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
-    <script type="module" src="firebase-live.js"></script>
-    <script src="icons.js"></script>
-    <script src="loaders.js"></script>
-    <script src="script.js"></script>
-    <script src="buttonControls.js"></script>
-    <script src="toolbarbuttons.js"></script>
-    <script src="Polygon.js"></script>
-    <script src="schedule.js"></script>
-  </body>
+<script src="main.js" defer></script>
+</body>
 </html>

@@ -40,7 +40,7 @@ loginForm.addEventListener("submit", async function (e) {
     showLoginMessage("Login successful. Redirecting...", "success");
 
     setTimeout(() => {
-      window.location.href = "index.html";
+      window.location.href = "map.html";
     }, 800);
   } catch (err) {
     console.error("Login error:", err);
